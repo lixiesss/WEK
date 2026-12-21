@@ -8,7 +8,7 @@ type Account = User & { active: boolean };
 type Props =
   | { kind: "customer"; item?: Customer }
   | { kind: "tariff"; item?: Rate }
-  | { kind: "user"; item?: Account };
+  | { kind: "user"; item?: Account; passwordMinLength: number };
 export function Editor(props: Props) {
   const { kind, item } = props;
   const dialog = useRef<HTMLDialogElement>(null);
@@ -242,9 +242,13 @@ export function Editor(props: Props) {
                   required={!item}
                   autoComplete="new-password"
                   placeholder={
-                    item ? "Kosongkan jika tetap" : "Minimal 12 karakter"
+                    item
+                      ? "Kosongkan jika tetap"
+                      : props.passwordMinLength > 1
+                        ? "Minimal " + props.passwordMinLength + " karakter"
+                        : undefined
                   }
-                  minLength={12}
+                  minLength={props.passwordMinLength}
                   maxLength={128}
                 />
               </label>

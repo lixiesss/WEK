@@ -1,3 +1,4 @@
+import { passwordMinLength } from "@/server/auth";
 import Form from "next/form";
 import Link from "next/link";
 import { Search } from "lucide-react";
@@ -137,7 +138,7 @@ export async function Accounts(db: DB, user: User) {
   return (
     <>
       <Heading title="Pengguna">
-        <Editor kind="user" />
+        <Editor kind="user" passwordMinLength={passwordMinLength} />
       </Heading>
       <section className="panel list">
         <div className="scroll">
@@ -162,7 +163,11 @@ export async function Accounts(db: DB, user: User) {
                     {u.id === user.id ? (
                       "Akun Anda"
                     ) : (
-                      <Editor kind="user" item={u} />
+                      <Editor
+                        kind="user"
+                        passwordMinLength={passwordMinLength}
+                        item={u}
+                      />
                     )}
                   </td>
                 </tr>

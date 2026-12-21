@@ -164,11 +164,12 @@ test("owner creates and edits a contact and a tariff version", async ({
   await page.getByRole("button", { name: "Tambah pengguna" }).click();
   await dialog.getByLabel("Nama lengkap").fill("Petugas uji");
   await dialog.getByLabel("Nama pengguna").fill(code.toLowerCase());
-  await dialog.getByLabel("Kata sandi baru").fill(randomUUID());
+  await dialog.getByLabel("Kata sandi baru").fill("u123");
   await dialog.getByRole("button", { name: "Simpan", exact: true }).click();
   const row = page.getByRole("row").filter({ hasText: code.toLowerCase() });
   await row.getByRole("button", { name: "Ubah" }).click();
   await dialog.getByLabel("Status").selectOption("no");
+  await dialog.getByLabel("Kata sandi baru").fill("u456");
   await dialog.getByRole("button", { name: "Simpan", exact: true }).click();
   await expect(row).toContainText("Nonaktif");
 });

@@ -179,7 +179,7 @@ export function Login({ demo }: { demo: boolean }) {
           </button>
           {demo && (
             <small className="inline">
-              <FlaskConical /> Lingkungan lokal · Data simulasi
+              <FlaskConical /> Lingkungan uji · Data simulasi
             </small>
           )}
         </form>

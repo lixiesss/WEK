@@ -40,7 +40,12 @@ export async function POST(req: NextRequest, ctx: Context) {
           "http://localhost:3100",
           "http://127.0.0.1:3101",
         ]
-      : [process.env.APP_ORIGIN];
+      : [
+          process.env.APP_ORIGIN ??
+            (process.env.VERCEL_PROJECT_PRODUCTION_URL
+              ? "https://" + process.env.VERCEL_PROJECT_PRODUCTION_URL
+              : undefined),
+        ];
     if (
       !origin ||
       !allowed.includes(origin) ||

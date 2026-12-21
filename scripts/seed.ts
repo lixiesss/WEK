@@ -23,8 +23,16 @@ const names = [
   "Fajar Hidayat",
 ];
 transaction(async (db) => {
-  if (!sandbox)
-    throw Error("Synthetic seed requires an isolated local database.");
+  const url = new URL(process.env.DATABASE_URL!);
+  const cloudSimulation =
+    process.env.WEK_SIMULATION === "1" &&
+    url.hostname === process.env.WEK_SIMULATION_DATABASE_HOST &&
+    url.hostname.endsWith(".neon.tech") &&
+    url.hostname.includes("ap-southeast-1");
+  if (!sandbox && !cloudSimulation)
+    throw Error(
+      "Synthetic seed requires an explicitly selected simulation database.",
+    );
   await db.query("select pg_advisory_xact_lock(88001)");
   if ((await db.query("select 1 from users limit 1")).rowCount) return;
   const users = (
@@ -83,6 +91,6 @@ transaction(async (db) => {
         notes: "",
       });
     }
-  await audit(db, users[0].id, "seed", "sandbox", { count: serial });
+  await audit(db, users[0].id, "seed", "simulation", { count: serial });
   console.log("Synthetic shipments:", serial);
 }).finally(() => pool.end());

@@ -15,7 +15,11 @@ export default async function WorkspaceLayout({
   try {
     const user = await transaction((db) => session(db, token), true);
     return (
-      <Shell user={user} today={today()} demo={sandbox}>
+      <Shell
+        user={user}
+        today={today()}
+        demo={sandbox || process.env.WEK_SIMULATION === "1"}
+      >
         {children}
       </Shell>
     );

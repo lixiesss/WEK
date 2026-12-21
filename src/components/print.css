@@ -1,0 +1,122 @@
+.wek-print,
+.wek-print form,
+.wek-print-event {
+  display: grid;
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.wek-print {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.wek-print .wek-print-bar {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.wek-print .wek-print-bar > label {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+.wek-print .wek-print-bar > h2 {
+  margin: 0 auto 0 0;
+}
+.wek-print .wek-print-bar > span {
+  align-self: center;
+}
+.wek-print .wek-print-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr));
+  align-items: end;
+}
+.wek-print .wek-print-check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.wek-print .wek-print-check input {
+  width: 17px;
+  height: 17px;
+  min-height: 0;
+  accent-color: var(--brand);
+}
+.wek-print p,
+.wek-print span {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 0;
+}
+.wek-print p[role="alert"] {
+  color: var(--brand);
+}
+.wek-print .wek-print-preview {
+  background: white;
+  border: 1px solid var(--line);
+  width: 100%;
+  aspect-ratio: 210 / 110;
+  display: grid;
+  place-items: center;
+}
+.wek-print .wek-print-preview p {
+  padding: 12px;
+}
+.wek-print .wek-print-preview svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.wek-print details {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.wek-print details[open] summary {
+  margin-bottom: 14px;
+}
+.wek-print summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+.wek-print-event {
+  font-size: 13px;
+  gap: 4px;
+  margin-top: 12px;
+}
+.wek-print-page {
+  display: none;
+}
+
+@media print {
+  @page wek-receipt {
+    size: 210mm 110mm;
+    margin: 0;
+  }
+  html:has(.wek-print-page),
+  body:has(> .wek-print-page) {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 210mm !important;
+    height: 110mm !important;
+    min-height: 0 !important;
+    background: white !important;
+    overflow: hidden !important;
+  }
+  body:has(.wek-print, .wek-print-page) > :not(.wek-print-page) {
+    display: none !important;
+  }
+  .wek-print-page,
+  .wek-print-page svg {
+    page: wek-receipt;
+    display: block !important;
+    width: 210mm !important;
+    height: 110mm !important;
+    margin: 0;
+    padding: 0;
+    border: none;
+  }
+}

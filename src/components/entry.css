@@ -1,0 +1,320 @@
+.entry {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.entry fieldset,
+.entry legend {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.entry .entry-fields {
+  container: entry-fields / inline-size;
+  flex: 100 0 min(590px, 100%);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+.entry .panel {
+  min-width: 0;
+  overflow: visible;
+}
+.entry h2 {
+  margin: 0 0 18px;
+}
+.entry label,
+.entry legend {
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--ink);
+}
+.entry :is(input, select, textarea) {
+  min-width: 0;
+  max-width: 100%;
+  font-weight: 400;
+  scroll-margin-top: 100px;
+}
+.entry textarea {
+  resize: vertical;
+  min-height: 68px;
+}
+.entry :is(input, select, textarea):user-invalid {
+  border-color: var(--brand);
+}
+.entry-pair,
+.entry-measures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 20px;
+}
+.entry .entry-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.entry-options legend {
+  margin-bottom: 6px;
+}
+.entry .entry-options label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 4px;
+  min-height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.entry .entry-options input {
+  margin: 0;
+  padding: 0;
+  width: 14px;
+  height: 14px;
+  accent-color: var(--brand);
+}
+.entry .entry-options label:has(:checked) {
+  color: var(--brand);
+  border-color: var(--brand);
+  background: color-mix(in srgb, var(--brand) 5%, var(--surface));
+}
+.entry .entry-options label:has(:disabled) {
+  color: var(--muted);
+  cursor: default;
+}
+.entry-options + label {
+  margin-top: 16px;
+}
+.entry-contact {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  min-width: 0;
+}
+.entry-contact h2 {
+  margin-bottom: 4px;
+}
+.entry-search {
+  position: relative;
+  min-width: 0;
+}
+.entry-search > label {
+  margin-bottom: 6px;
+}
+.entry-unit {
+  display: flex;
+  align-items: center;
+  position: relative;
+  min-width: 0;
+}
+.entry-unit > :is(span, svg) {
+  position: absolute;
+  pointer-events: none;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+.entry-unit > :is(span, svg):first-child {
+  left: 12px;
+}
+.entry .entry-unit > :is(span, svg) + input {
+  padding-left: 38px;
+}
+.entry-unit > span:last-child {
+  right: 12px;
+}
+.entry .entry-unit input:has(+ span) {
+  padding-right: 36px;
+}
+.entry .entry-unit input[readonly] {
+  padding-right: 68px;
+  text-overflow: ellipsis;
+}
+.entry .entry-unit button {
+  position: absolute;
+  right: 1px;
+  height: calc(100% - 2px);
+  color: var(--brand);
+  border: none;
+  box-shadow: none;
+  padding: 0 12px;
+}
+.entry-search [role="status"]:not(:empty) {
+  display: block;
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.entry-search [role="listbox"] {
+  position: absolute;
+  z-index: 4;
+  top: calc(100% + 4px);
+  width: 100%;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 10%);
+  padding: 4px;
+}
+.entry-search [role="option"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  text-align: left;
+  width: 100%;
+  height: auto;
+  gap: 3px;
+  padding: 9px 10px;
+  box-shadow: none;
+  border: none;
+}
+.entry-search [role="option"]:is(:hover, [aria-selected="true"]) {
+  background: var(--paper);
+}
+.entry-search [role="option"] > * {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.entry-search [role="option"] span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.entry .entry-parcel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.entry .entry-parcel legend {
+  font-weight: 650;
+  color: var(--brand);
+  margin-bottom: 10px;
+}
+.entry-measures {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.entry-parcel-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.entry-parcel-tools > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  flex: 1 1 270px;
+  font-size: 13px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.entry-parcel-tools b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.entry .entry-parcel-tools button {
+  height: 34px;
+  padding: 0 10px;
+}
+.entry .entry-remove,
+.entry .entry-add {
+  color: var(--brand);
+}
+.entry .entry-summary {
+  flex: 1 0 min(304px, 100%);
+  position: sticky;
+  top: 84px;
+  font-size: 13px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.entry-summary h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+}
+.entry-summary h2 svg {
+  color: var(--brand);
+}
+.entry-summary dl {
+  display: grid;
+  gap: 10px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  margin: 0;
+}
+.entry-summary dl > div {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+}
+.entry-summary dd {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 550;
+  text-align: right;
+}
+.entry-total {
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 5px;
+  padding: 16px 0;
+}
+.entry-total strong {
+  font-size: 24px;
+  font-weight: 650;
+  color: var(--brand);
+  letter-spacing: -0.03em;
+}
+.entry-summary button {
+  width: 100%;
+  margin-top: 14px;
+  min-height: 44px;
+}
+.entry-summary [role="alert"] {
+  color: var(--brand);
+  font-weight: 550;
+  margin: 12px 0 0;
+}
+@container entry-fields (max-width: 555px) {
+  .entry .panel {
+    padding: 16px;
+  }
+  .entry-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .entry-contact + .entry-contact {
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+  }
+  .entry-measures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .entry .entry-options label {
+    min-height: 44px;
+  }
+  .entry .entry-parcel-tools button {
+    height: 44px;
+    min-width: 44px;
+  }
+}
+@container entry-fields (max-width: 330px) {
+  .entry-options svg {
+    display: none;
+  }
+}
+@media (max-height: 720px) {
+  .entry .entry-summary {
+    position: static;
+  }
+}

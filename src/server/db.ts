@@ -4,7 +4,6 @@ export const pool = (globalDB.wekPool ??= new Pool({
   connectionString: process.env.DATABASE_URL,
   max: 10,
   connectionTimeoutMillis: 5000,
-  options: "-c timezone=UTC -c statement_timeout=30000",
 }));
 export type DB = PoolClient;
 export async function transaction<T>(
@@ -16,6 +15,10 @@ export async function transaction<T>(
   try {
     await db.query(
       read ? "BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY" : "BEGIN",
+    );
+    // Neon pools connections by transaction and rejects statement_timeout at startup.
+    await db.query(
+      "SET LOCAL timezone = 'UTC'; SET LOCAL statement_timeout = '30s'",
     );
     const result = await work(db);
     await db.query("COMMIT");

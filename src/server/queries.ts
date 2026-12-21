@@ -1,3 +1,4 @@
+import { normalizeReceipt, stepReceipt } from "@/domain/receipt";
 import { z } from "zod";
 import { Problem, type DB } from "./db";
 export const rateColumns =
@@ -34,7 +35,7 @@ export function filtered(p: Params) {
   const bind = (value: string) => "$" + args.push(value);
   const parts = ["true"];
   if (p.q) {
-    const q = bind(like(p.q.trim().slice(0, 200)));
+    const q = bind(like(normalizeReceipt(p.q) ?? p.q.trim().slice(0, 200)));
     // Serial-like queries benefit from two selective index scans. Common names
     // benefit from filtering the joined rows directly instead of merging large ID sets.
     const codes = `select shipment_id from receipts where code like upper(${q})`;
@@ -207,4 +208,19 @@ export async function detail(db: DB, id: string) {
     )
   ).rows;
   return { shipment: s, profiles, history, payments };
+}
+
+export async function receiptSuggestions(db: DB) {
+  const { rows } = await db.query<{
+    prefix: string;
+    code: string | null;
+  }>(`select prefix, last.code from (values ('U'), ('L')) types(prefix)
+ left join lateral (select code from receipts where code ~ ('^' || prefix || ' [0-9]{6}$') order by created desc, code desc limit 1) last on true`);
+  const latest = Object.fromEntries(
+    rows.map(({ prefix, code }) => [
+      prefix,
+      code ? stepReceipt(code.slice(2), 1) : "",
+    ]),
+  );
+  return { air: latest.U ?? "", sea: latest.L ?? "" };
 }

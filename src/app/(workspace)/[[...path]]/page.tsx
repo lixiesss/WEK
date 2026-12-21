@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { transaction, Problem, type DB } from "@/server/db";
 import { session, cookieName, owner } from "@/server/auth";
-import { tariffs, shipmentById } from "@/server/queries";
+import { tariffs, shipmentById, receiptSuggestions } from "@/server/queries";
 import { today, type Params } from "@/domain/format";
 import type { User } from "@/domain/types";
 import { Dashboard, Records, Heading } from "@/components/Reports";
@@ -37,6 +37,7 @@ async function screen(
           key={p.repeat || "new"}
           repeat={repeat}
           tariffs={await tariffs(db)}
+          suggestions={await receiptSuggestions(db)}
           today={date}
           staff={user.name}
         />

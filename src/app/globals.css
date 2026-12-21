@@ -1201,3 +1201,22 @@ dialog::backdrop,
     transition: none !important;
   }
 }
+
+.receipt-number {
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+}
+.receipt-number .row {
+  justify-content: flex-start;
+}
+.receipt-number .row > span {
+  font-weight: 650;
+}
+.receipt-number input {
+  flex: 1;
+  min-width: 4.5rem;
+}
+.receipt-number button {
+  padding-inline: 10px;
+}

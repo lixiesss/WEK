@@ -13,11 +13,13 @@ import PrintPanel from "./PrintPanel";
 import { post } from "./Chrome";
 export function Entry({
   tariffs,
+  suggestions,
   today,
   staff,
   repeat,
 }: {
   tariffs: Rate[];
+  suggestions: Record<Rate["method"], string>;
   today: string;
   staff: string;
   repeat?: RepeatData;
@@ -26,6 +28,7 @@ export function Entry({
     <ShipmentForm
       repeat={repeat}
       tariffs={tariffs}
+      suggestions={suggestions}
       today={today}
       staff={staff}
       onSave={async (data) => {

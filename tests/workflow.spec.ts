@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { randomUUID } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 const code = "QA-" + randomUUID().slice(0, 8).toUpperCase();
 async function signIn(page: Page, role = "owner") {
   await page.goto("/");
@@ -55,8 +55,23 @@ test("new receipt to settlement, profile and variable print overlay", async ({
 }) => {
   await signIn(page);
   await page.getByRole("link", { name: "Pengiriman baru" }).click();
-  await page.getByLabel("Nomor resi").fill(code);
-  await page.getByLabel("Pesawat").check();
+  const digits = String(randomInt(700000, 799990));
+  const code = "U " + digits;
+  await expect(page.getByLabel("Nomor resi", { exact: true })).toHaveCount(0);
+  await page.getByRole("radio", { name: "Kapal", exact: true }).check();
+  await expect(page.locator(".receipt-number span")).toHaveText("L");
+  await page.getByRole("radio", { name: "Pesawat", exact: true }).check();
+  await expect(page.locator(".receipt-number span")).toHaveText("U");
+  await page.getByLabel("Nomor resi", { exact: true }).fill("040185");
+  await page.getByRole("button", { name: "Tambah nomor resi" }).click();
+  await expect(page.getByLabel("Nomor resi", { exact: true })).toHaveValue(
+    "040186",
+  );
+  await page.getByRole("button", { name: "Kurangi nomor resi" }).click();
+  await expect(page.getByLabel("Nomor resi", { exact: true })).toHaveValue(
+    "040185",
+  );
+  await page.getByLabel("Nomor resi", { exact: true }).fill(digits);
   await page.getByLabel("Nama pengirim").fill("Maya");
   await page
     .getByRole("option", { name: /Maya Lestari/ })
@@ -106,9 +121,13 @@ test("new receipt to settlement, profile and variable print overlay", async ({
     await page.evaluate(() => document.body.scrollWidth),
   ).toBeLessThanOrEqual(390);
   await page.getByRole("link", { name: "Gunakan kontak & rute" }).click();
-  await expect(page.getByLabel("Nomor resi")).toHaveValue("");
+  await expect(page.getByLabel("Nomor resi", { exact: true })).toHaveValue(
+    String(Number(digits) + 1),
+  );
   await expect(page.getByLabel("Nama penerima")).toHaveValue("Penerima Uji");
-  await expect(page.getByLabel("Pesawat")).toBeChecked();
+  await expect(
+    page.getByRole("radio", { name: "Pesawat", exact: true }),
+  ).toBeChecked();
   await expect(page.getByLabel("Bayar Tujuan")).not.toBeChecked();
   await page.goto("/laporan?q=" + code);
   await expect(page.locator("table tbody tr")).toHaveCount(1);

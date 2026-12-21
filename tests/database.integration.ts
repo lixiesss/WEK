@@ -1,6 +1,6 @@
 import test, { after, before } from "node:test";
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { randomInt } from "node:crypto";
 import { pool, transaction, type DB } from "../src/server/db";
 import { mutate, createShipment } from "../src/server/operations";
 import { sandbox } from "../src/server/auth";
@@ -16,7 +16,9 @@ import { defaultPrintConfig } from "../src/domain/print";
 import type { User, ShipmentInput } from "../src/domain/types";
 import { today } from "../src/domain/format";
 let owner: User, staff: User, input: ShipmentInput;
-const receipt = "INT-" + randomUUID().toUpperCase();
+const serial = randomInt(810000, 890000);
+const receipt = "U " + serial;
+const replacement = "U " + (serial + 100000);
 before(async () => {
   assert.ok(sandbox && process.env.DATABASE_URL?.endsWith("/wek_test"));
   await transaction(async (db) => {
@@ -52,7 +54,7 @@ before(async () => {
 after(() => pool.end());
 test("concurrent duplicate serial has one winner and rolls back extra contacts", async () => {
   const results = await Promise.allSettled(
-    [receipt, receipt.toLowerCase()].map((code) =>
+    [receipt, receipt.toLowerCase().replace(" ", "")].map((code) =>
       transaction((db) =>
         createShipment(db, staff, { ...input, receipt: code }),
       ),
@@ -114,7 +116,7 @@ test("tariff and address edits leave historical snapshots intact, stale submissi
         ["Baru", "Lama"],
       );
       await assert.rejects(
-        createShipment(db, staff, { ...input, receipt: "NEW-" + receipt }),
+        createShipment(db, staff, { ...input, receipt: "U " + (serial + 1) }),
         /Tarif sudah berubah/,
       );
       throw rollback;
@@ -174,14 +176,23 @@ test("print requests require a current profile and reason on repeat, serial repl
     await mutate(db, staff, "print", data);
     await assert.rejects(mutate(db, staff, "print", data), /alasan/);
     await mutate(db, staff, "print", { ...data, reason: "Uji" });
+    await assert.rejects(
+      mutate(db, owner, "replace", {
+        id: s.id,
+        receipt,
+        newReceipt: "L 040185",
+        reason: "Rusak",
+      }),
+      /sesuai layanan/,
+    );
     await mutate(db, owner, "replace", {
       id: s.id,
       receipt,
-      newReceipt: "ALT-" + receipt,
+      newReceipt: replacement,
       reason: "Rusak",
     });
     const r = await detail(db, s.id);
-    assert.equal(r?.shipment.receipt, "ALT-" + receipt);
+    assert.equal(r?.shipment.receipt, replacement);
     assert.equal(r?.history.length, 3);
     assert.equal((await records(db, { q: receipt })).totals.count, 1);
     await assert.rejects(mutate(db, staff, "print", data), /berubah/);

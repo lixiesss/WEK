@@ -67,7 +67,7 @@ transaction(async (db) => {
       const sea = (j * 7 + d) % 11 < (d % 4) + 3;
       const paid = n % 4 !== 0 && n % 7 !== 0;
       await createShipment(db, users[n % 2], {
-        receipt: "SIM-" + String(24000 + n),
+        receipt: (sea ? "L " : "U ") + String(24000 + n).padStart(6, "0"),
         date: shift(today(), d - counts.length + 1),
         sender: contacts[n % 8],
         recipient: contacts[8 + ((n * 3 + d) % 8)],

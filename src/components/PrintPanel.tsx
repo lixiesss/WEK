@@ -1,5 +1,8 @@
 "use client";
 
+import { receiptPrefix } from "@/domain/receipt";
+import { ReceiptNumber } from "./ReceiptNumber";
+
 import { useState, type ReactNode } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { Printer, SlidersHorizontal } from "lucide-react";
@@ -199,6 +202,7 @@ export default function PrintPanel({
   const [message, setMessage] = useState("");
   const [page, setPage] = useState<ReactNode>(null);
   const [reason, setReason] = useState("");
+  const [replacementKey, setReplacementKey] = useState(0);
   const { id, receipt } = shipment;
   const reprint = history.some(
     (event) => event.kind === "print" && event.receipt === receipt,
@@ -451,25 +455,26 @@ export default function PrintPanel({
                 await mutate("replace", {
                   id,
                   receipt,
-                  newReceipt: String(data.get("newReceipt")).trim(),
+                  newReceipt:
+                    receiptPrefix(shipment.tariff.method) +
+                    " " +
+                    String(data.get("newReceipt")).trim(),
                   reason: String(data.get("reason")).trim(),
                 });
                 form.reset();
+                setReplacementKey((key) => key + 1);
                 form.closest("details")?.removeAttribute("open");
                 setReason("");
                 setMessage("Nomor resi diganti pada transaksi yang sama.");
               });
             }}
           >
-            <label>
-              Nomor pada blangko baru
-              <input
-                name="newReceipt"
-                required
-                maxLength={80}
-                pattern=".*\S.*"
-              />
-            </label>
+            <ReceiptNumber
+              key={replacementKey}
+              method={shipment.tariff.method}
+              label="Nomor pada blangko baru"
+              name="newReceipt"
+            />
             <label>
               Alasan penggantian
               <input name="reason" required maxLength={500} pattern=".*\S.*" />

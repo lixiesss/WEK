@@ -1,3 +1,4 @@
+import { normalizeReceipt, receiptPrefix } from "@/domain/receipt";
 import { z } from "zod";
 import { price } from "@/domain/pricing";
 import { shipmentById, rateColumns } from "./queries";
@@ -10,6 +11,18 @@ const id = z.uuid();
 const receipt = required(80)
   .regex(/^[^\x00-\x1f\x7f]+$/)
   .toUpperCase();
+function newReceipt(code: string, method: Rate["method"]) {
+  const normalized = normalizeReceipt(code);
+  if (!normalized)
+    throw new Problem(
+      "Nomor resi harus memakai awalan U atau L dan tepat 6 digit.",
+    );
+  if (normalized[0] !== receiptPrefix(method))
+    throw new Problem(
+      "Awalan resi harus sesuai layanan. U untuk Pesawat, L untuk Kapal.",
+    );
+  return normalized;
+}
 const money = z.int().min(0).max(999999999999);
 const notes = z.string().trim().max(2000);
 const contact = z.strictObject({
@@ -90,6 +103,7 @@ export async function createShipment(db: DB, user: User, data: unknown) {
       "Tarif sudah berubah. Muat ulang dan periksa biaya.",
       409,
     );
+  s.receipt = newReceipt(s.receipt, tariff.method);
   let p;
   try {
     p = price(tariff, s.parcels, s.fees);
@@ -172,7 +186,11 @@ export async function mutate(db: DB, u: User, action: string, data: unknown) {
     let profile = null,
       code = s.receipt;
     if (replace) {
-      code = z.object({ newReceipt: receipt }).parse(data).newReceipt;
+      const shipment = (await shipmentById(db, s.id))!;
+      code = newReceipt(
+        z.object({ newReceipt: receipt }).parse(data).newReceipt,
+        shipment.tariff.method,
+      );
       if (!s.reason) throw new Problem("Isi alasan penggantian.");
       await db.query("update receipts set active=false where code=$1", [
         s.receipt,

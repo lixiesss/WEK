@@ -8,7 +8,7 @@ transaction(async (db) => {
   if (!sandbox || !process.env.DATABASE_URL?.endsWith("/wek_test"))
     throw Error("Requires isolated test database");
   await db.query(`create temporary table generated on commit drop as
- with examples as (select row_number() over () n,s.* from shipments s join receipts r on s.id=r.shipment_id where r.code like 'SIM-%' limit 500)
+ with examples as (select row_number() over () n,s.* from shipments s join receipts r on s.id=r.shipment_id where (r.code like 'SIM-%' or r.code ~ '^[UL] 024[0-9]{3}$') limit 500)
  select gen_random_uuid() key,seq,examples.* from generate_series(1,150000) seq join examples on n=1+(seq%500)`);
   await db.query(
     `insert into shipments(id,business_date,staff_id,staff,sender_id,recipient_id,sender,recipient,tariff_id,pricing,packing,pickup,insurance,forwarding,arrangement,notes)

@@ -1,5 +1,8 @@
 "use client";
 
+import { receiptPrefix } from "@/domain/receipt";
+import { ReceiptNumber } from "./ReceiptNumber";
+
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
   Calculator,
@@ -235,6 +238,7 @@ function ContactFields({
 
 type Props = {
   tariffs: Rate[];
+  suggestions: Record<Rate["method"], string>;
   repeat?: RepeatData;
   today: string;
   staff: string;
@@ -243,6 +247,7 @@ type Props = {
 
 export default function ShipmentForm({
   tariffs,
+  suggestions,
   today,
   staff,
   onSave,
@@ -312,7 +317,7 @@ export default function ShipmentForm({
       if (!quote) throw new Error(hint);
       setSaving(true);
       await onSave({
-        receipt: read("receipt"),
+        receipt: receiptPrefix(tariff.method) + " " + read("receipt"),
         date: read("date"),
         sender,
         recipient,
@@ -375,17 +380,6 @@ export default function ShipmentForm({
           )}
           <div className="entry-pair">
             <label>
-              Nomor resi
-              <input
-                name="receipt"
-                required
-                autoFocus
-                maxLength={80}
-                pattern=".*\S.*"
-                placeholder="Sesuai resi fisik"
-              />
-            </label>
-            <label>
               Tanggal transaksi
               <input type="date" name="date" required defaultValue={today} />
             </label>
@@ -436,6 +430,15 @@ export default function ShipmentForm({
                 );
               })}
             </fieldset>
+            {tariff && (
+              <ReceiptNumber
+                key={tariff.method}
+                method={tariff.method}
+                label="Nomor resi"
+                name="receipt"
+                initial={suggestions[tariff.method]}
+              />
+            )}
           </div>
         </section>
         <div className="panel entry-pair">

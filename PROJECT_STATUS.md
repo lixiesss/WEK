@@ -45,3 +45,7 @@ See [BACKLOG.md](BACKLOG.md) for deferred changes.
 ### Report query comparison
 
 On 150,608 synthetic shipments, the median of ten alternating runs per variant was 343.24 to 300.39 ms for all records, 1324.60 to 242.59 ms for outstanding records, and 132.28 to 122.59 ms for a 30-day sea report. Each run covers the summary and first page. scripts/bench.ts compares the previous and current SQL against the same migrated database snapshot and asserts identical results before timing. Figures exclude browser rendering and network latency. The generated parcel and freight metrics add storage and computation on insert.
+
+### Receipt serials
+
+New and replacement forms enforce the service prefix and six digits. The entry form suggests the latest saved serial for the selected service plus one. An unused series starts with manual entry from the physical stock. Historical serials stay readable. Local verification passed six database integration scenarios and five browser workflows.

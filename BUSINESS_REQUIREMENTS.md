@@ -44,7 +44,7 @@ Store all four manually entered fees separately. Group them only for printing.
 
 ## Physical receipts
 
-- Use existing three-layer, preprinted, pressure-copy stock measuring 210 × 110 mm in landscape orientation. Print only variable data. Never generate a serial number or duplicate the existing printed layout.
+- Use existing three-layer, preprinted, pressure-copy stock measuring 210 × 110 mm in landscape orientation. Print only variable data. Preserve the preprinted serial and do not duplicate the existing printed layout. New and replacement receipts use U for air or L for sea, followed by a space and exactly six digits including leading zeros. After service selection, suggest the latest saved number for that service plus one when available. Operators can adjust the suggestion or type the physical serial manually.
 - Enforce unique receipt numbers and prevent duplicate submissions under concurrent use. Keep printing status independent of shipment status. Record print history and control reprints. Replacing a damaged or misprinted form preserves the transaction ID and prior serial history.
 - Provide preview, configurable field positions in millimeters, horizontal and vertical offsets, and printer-specific calibration profiles. Final coordinates and pressure-copy legibility require testing with the actual forms and compatible impact printer.
 
